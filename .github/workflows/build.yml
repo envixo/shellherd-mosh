@@ -1,0 +1,43 @@
+# Builds mosh-client for both ABIs from the pinned inputs and runs the verification on each output.
+# It runs on tags and by hand only: the repository is private, so Actions minutes count.
+# Every action is pinned to a full commit SHA; the trailing comment names the tag that SHA was resolved from.
+name: build
+
+on:
+  push:
+    tags: ['*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # The runner image ships the Android SDK command-line tools; the NDK and CMake versions come from versions.env.
+      - name: Install the NDK
+        run: |
+          . native/mosh/versions.env
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;$NDK_VERSION" "cmake;3.22.1" > /dev/null
+
+      - name: Build both ABIs
+        run: bash native/mosh/build.sh --jobs "$(nproc)"
+
+      - name: Verify
+        run: |
+          bash native/mosh/verify.sh --selftest
+          bash native/mosh/verify.sh build/mosh/arm64-v8a/libmoshclient.so build/mosh/x86_64/libmoshclient.so
+          cat build/mosh/*/libmoshclient.so.sha256
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: libmoshclient
+          path: |
+            build/mosh/*/libmoshclient.so
+            build/mosh/*/libmoshclient.so.sha256
