@@ -8,10 +8,19 @@ SHA-256 values in `native/mosh/versions.env`.
   ncurses 6.6) with the Android NDK 28.2.13676358 for arm64-v8a and x86_64 at API 29.
 - `native/mosh/verify.sh` checks each output: the `NEEDED` allow-list, 16 KB `LOAD` alignment, a dynamic PIE against
   bionic's linker.
+- `native/mosh/binaries.sha256` pins the SHA-256 of both binaries the app packages, with the source tag that holds
+  them, in `sha256sum -c` format relative to `build/mosh/`.
 - `native/mosh/README.md` has the details: inputs and their licences, how each pin was checked, and measured results.
+- `native/mosh/spike-server/Dockerfile` is a throwaway `mosh-server` the Shellherd tests use; nothing ships from it.
 
-The scripts are kept byte-identical to `native/mosh/` in the Shellherd repository, so the paths inside them assume that
-layout. Each binary Shellherd ships gets a tag here that points at the exact scripts it was built from.
+The directory is kept byte-identical to `native/mosh/` in the Shellherd repository, so the paths inside it assume that
+layout (it also mentions Shellherd's Gradle tasks and scripts, which live only there). Each pinned binary gets a tag
+here, `mosh-<mosh version>-shellherd.<N>`, on the commit whose `binaries.sha256` the app pins.
+
+The `build` workflow runs on every tag and by hand. It builds both ABIs on GitHub's `ubuntu-24.04` runner, runs
+`verify.sh`, and fails unless both outputs reproduce `binaries.sha256` exactly; on a `mosh-*` tag it also fails unless
+the tag is the pin file's `source-tag`. To check a build by hand: `cd build/mosh && sha256sum -c
+../../native/mosh/binaries.sha256`.
 
 ## Status
 

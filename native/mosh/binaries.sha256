@@ -1,0 +1,6 @@
+# Pinned SHA-256 of the mosh-client binaries the app packages (09-SPEC §3.3), in `sha256sum -c` format relative to
+# build/mosh/. :mosh:verifyMoshClient refuses to package anything else. Re-pin only with a new source tag, after a
+# clean native/mosh/build.sh reproduced the same hashes on the developer host and on GitHub Actions.
+# source-tag: mosh-1.4.0-shellherd.1
+a4c85d3d8ac02648dc676a7f3786886dfde5ce4321873e9c5171bae44783fcd5  arm64-v8a/libmoshclient.so
+80a02640783a52aff0a95a01cfb697712a74bb6ea7b7be4eef548948638d0398  x86_64/libmoshclient.so

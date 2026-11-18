@@ -1,4 +1,7 @@
-# Builds mosh-client for both ABIs from the pinned inputs and runs the verification on each output.
+# Builds mosh-client for both ABIs from the pinned inputs, runs the verification on each output, and fails unless both
+# binaries reproduce the SHA-256 pinned in native/mosh/binaries.sha256 (the hashes the Shellherd app packages). That
+# comparison is also the proof that the build does not depend on the build host: the pin was produced on the developer
+# host, and this runner must give the same bytes.
 # It runs on tags and by hand only: the repository is private, so Actions minutes count.
 # Every action is pinned to a full commit SHA; the trailing comment names the tag that SHA was resolved from.
 name: build
@@ -20,6 +23,15 @@ jobs:
         with:
           persist-credentials: false
 
+      # A source tag (mosh-<version>-shellherd.<N>) must be the one the pin file names, so the tag the app links to
+      # always holds the scripts whose output it pins.
+      - name: Tag matches the pin file
+        if: startsWith(github.ref, 'refs/tags/mosh-')
+        run: |
+          pinned="$(sed -n 's/^#[[:space:]]*source-tag:[[:space:]]*\([^[:space:]]*\)[[:space:]]*$/\1/p' native/mosh/binaries.sha256)"
+          echo "tag: $GITHUB_REF_NAME, binaries.sha256 source-tag: $pinned"
+          test "$pinned" = "$GITHUB_REF_NAME"
+
       # The runner image ships the Android SDK command-line tools; the NDK and CMake versions come from versions.env.
       - name: Install the NDK
         run: |
@@ -34,6 +46,14 @@ jobs:
           bash native/mosh/verify.sh --selftest
           bash native/mosh/verify.sh build/mosh/arm64-v8a/libmoshclient.so build/mosh/x86_64/libmoshclient.so
           cat build/mosh/*/libmoshclient.so.sha256
+
+      # Comment lines are dropped first so the check does not depend on how this coreutils version treats them;
+      # --strict also fails on a malformed line. A mismatch fails the run.
+      - name: Reproduce the pinned SHA-256
+        run: |
+          grep -v '^#' native/mosh/binaries.sha256 > "$RUNNER_TEMP/binaries.sha256"
+          cd build/mosh
+          sha256sum -c --strict "$RUNNER_TEMP/binaries.sha256"
 
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
