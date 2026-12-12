@@ -2,7 +2,7 @@
 # binaries reproduce the SHA-256 pinned in native/mosh/binaries.sha256 (the hashes the Shellherd app packages). That
 # comparison is also the proof that the build does not depend on the build host: the pin was produced on the developer
 # host, and this runner must give the same bytes.
-# It runs on tags and by hand only: the repository is private, so Actions minutes count.
+# It runs on tags and by hand only, and only while Actions is enabled for this repository (it is turned off for now).
 # Every action is pinned to a full commit SHA; the trailing comment names the tag that SHA was resolved from.
 name: build
 

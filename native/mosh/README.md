@@ -191,6 +191,7 @@ corresponding source must be available next to the binary, which is this directo
 `envixo/shellherd-mosh` under the tag named in `binaries.sha256`. The notice and a link to that tag must be reachable
 from the app (PR 16) and the store description (Phase 11).
 
-**Hold:** `envixo/shellherd-mosh` is private. Until the user makes it public, no build that carries `libmoshclient.so`
-goes to any Play track. CI and local bundles are not distribution. `scripts/verify-release-bundle.sh` prints the source
-tag that has to be public before an upload.
+**Public since 2026-12-12:** `envixo/shellherd-mosh` is public, so the source tag named in `binaries.sha256` is
+reachable as section 6(d) requires. A build that carries `libmoshclient.so` goes to a Play track only once its source tag
+is pushed there; `scripts/verify-release-bundle.sh` prints that tag before an upload. There is no GitHub Release of the
+tarballs: they are fetched from upstream by URL and checked against `versions.env`.
