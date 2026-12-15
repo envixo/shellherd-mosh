@@ -191,9 +191,9 @@ corresponding source must be available next to the binary, which is this directo
 `envixo/shellherd-mosh` under the tag named in `binaries.sha256`. The notice and a link to that tag must be reachable
 from the app (PR 16) and the store description (Phase 11).
 
-**Public since 2026-12-12:** `envixo/shellherd-mosh` is public, so the build scripts and pins under the source tag
-named in `binaries.sha256` are reachable. The four upstream tarballs are **not** mirrored there yet (there is no GitHub
-Release of them): they are fetched from upstream by URL and checked against `versions.env`. **Hold for Play:** before a
-build that carries `libmoshclient.so` goes to any Play track, those four tarballs must be made available next to the
-tag, or someone made responsible for keeping them available, as section 6(d) requires. CI and local bundles are not
-distribution. `scripts/verify-release-bundle.sh` prints the source tag before an upload.
+**Public since 2026-12-12; tarballs mirrored since 2026-12-15:** `envixo/shellherd-mosh` is public, and the GitHub
+Release of `mosh-1.4.0-shellherd.1` carries the four upstream tarballs as assets, plus a `SHA256SUMS` that matches the
+pins in `versions.env` at that tag. The build scripts and pins are the tag's tree, so the corresponding source sits
+next to the tag as section 6(d) requires. `build.sh` still fetches from the upstream URLs; the Release is the copy kept
+available for recipients. A new source tag needs its own Release with its tarballs (step 4 above) before a build that
+carries it goes to any Play track. `scripts/verify-release-bundle.sh` prints the source tag before an upload.
